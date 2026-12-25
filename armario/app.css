@@ -94,8 +94,9 @@ label.l,fieldset{display:grid;gap:8px;font-weight:500;font-size:15px;border:0;pa
 .ht{display:flex;align-items:center;justify-content:space-between;gap:12px}.ht button{min-height:44px;padding:0 16px;border-radius:999px;background:#ffffff24;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hc{display:flex;align-items:center;gap:12px;margin:10px 0 16px}.hc svg{width:44px;height:44px;flex:none}.hc b{flex:none;font:700 46px/1 var(--dis);letter-spacing:-.04em}.hc span{font-size:15px;line-height:1.4}
 .hp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:#f6f6f4;color:#212121;border-radius:18px;padding:14px 10px}.hp .im{height:104px}.hp .im>*{filter:none}
+.hd{display:flex;width:fit-content;gap:4px;padding:4px;margin-top:12px;border-radius:999px;background:#ffffff24}.hd button{min-height:44px;padding:0 18px;border-radius:999px;font-weight:500;font-size:15px;color:#fff}.hd button[aria-pressed=true]{background:#fff;color:#212121}
 .hm{margin:14px 0 16px;max-width:60ch}.hb{display:flex;gap:8px;flex-wrap:wrap}.btn.w{background:#fff;color:#212121}.btn.w:disabled{opacity:.75}.btn.g{background:#ffffff24}
 #hoje a{display:inline-block;color:#fff;font-size:13px;margin-top:14px}#hoje :focus-visible{outline-color:#fff}
 #achados{display:grid;gap:6px}#achados button{min-height:46px;padding:8px 18px;border-radius:20px;background:var(--in);text-align:left}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}.ck input{width:22px;height:22px;accent-color:var(--act)}
-@media(min-width:900px){#hoje{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:28px;align-items:start}#hoje[hidden]{display:none}#hoje>*{grid-column:1}#hoje .hp{grid-column:2;grid-row:1/6;height:100%;align-items:center}.hp .im{height:170px}}
+@media(min-width:900px){#hoje{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:28px;align-items:start}#hoje[hidden]{display:none}#hoje>*{grid-column:1}#hoje .hp{grid-column:2;grid-row:1/7;height:100%;align-items:center}.hp .im{height:170px}}

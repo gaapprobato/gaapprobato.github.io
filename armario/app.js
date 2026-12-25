@@ -76,7 +76,7 @@ const veste=ids=>{const d=dia(),antes=S.usos.get(d);grava('usos',d,{pecas:[...ne
 
 // Foto: reduz, tira o fundo liso e apara as bordas
 let F=null;
-const limpaF=()=>({id:null,tipo:'cima',cor:'Preto',nome:'',clima:null,chuva:false,src:null,cv:null,foto:null,fila:[],n:0,tot:0});
+const limpaF=()=>({id:null,tipo:'cima',cor:'Preto',nome:'',clima:null,chuva:false,trabalho:null,src:null,cv:null,foto:null,fila:[],n:0,tot:0});
 async function abreImg(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,720/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(url)}}
 function borda(c){const {width:w,height:h}=c,d=c.getContext('2d').getImageData(0,0,w,h).data,s=[];let vaz=0;const p=(x,y)=>{const i=(y*w+x)*4;if(d[i+3]<30)vaz++;s.push([d[i],d[i+1],d[i+2]])};for(let x=0;x<w;x+=4){p(x,0);p(x,h-1)}for(let y=0;y<h;y+=4){p(0,y);p(w-1,y)}const med=[0,1,2].map(k=>s.map(v=>v[k]).sort((a,b)=>a-b)[s.length>>1]);const perto=s.filter(v=>Math.hypot(v[0]-med[0],v[1]-med[1],v[2]-med[2])<60).length/s.length;return{med,liso:perto>.7,vazio:vaz/s.length>.4}}
 function recorta(c,tol){const w=c.width,h=c.height,x=c.getContext('2d'),I=x.getImageData(0,0,w,h),d=I.data,{med}=borda(c),out=new Uint8Array(w*h),q=new Int32Array(w*h);let a=0,b=0;
@@ -97,12 +97,12 @@ function previa(){
 // Cor principal: a mais comum entre as cores da lista, só nos pontos visíveis do meio da peça
 function corDe(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,n={},P=CORES.filter(c=>c[1][0]==='#').map(([k,x])=>[k,...[1,3,5].map(i=>parseInt(x.slice(i,i+2),16))]);for(let y=h>>3;y<h*7/8;y+=5)for(let x=0;x<w;x+=5){const i=(y*w+x)*4;if(d[i+3]<200)continue;let m=1e9,q;for(const[k,r,g,b]of P){const e=2*(d[i]-r)**2+4*(d[i+1]-g)**2+3*(d[i+2]-b)**2;if(e<m)m=e,q=k}n[q]=(n[q]||0)+1}return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Preto'}
 async function usaFoto(file){try{F.src=await abreImg(file);const b=borda(F.src);$('recorta').checked=!b.vazio&&b.liso;previa();if(!F.id&&(b.vazio||b.liso)){F.cor=corDe(F.cv);preenche()}}catch(e){console.error(e);F.src=null;previa();toast('Não consegui abrir essa imagem. Tente em JPEG ou PNG.')}}
-const marcaClima=()=>{const c=F.clima||palpite(F.nome,F.tipo);document.querySelectorAll('[name=clima]').forEach(r=>r.checked=r.value===c)};
+const marcaClima=()=>{const c=F.clima||palpite(F.nome,F.tipo);document.querySelectorAll('[name=clima]').forEach(r=>r.checked=r.value===c);$('trab').checked=F.trabalho??vaiTrab(F.nome)};
 function preenche(){marcaClima();$('chuva').checked=!!F.chuva;$('nome').value=F.nome;document.querySelectorAll('[name=tipo]').forEach(r=>r.checked=r.value===F.tipo);document.querySelectorAll('[name=cor]').forEach(r=>r.checked=r.value===F.cor);$('fT').textContent=F.id?'Editar peça':F.tot>1?`Nova peça, ${F.n} de ${F.tot}`:'Nova peça';$('bSalva').textContent=F.id?'Salvar mudanças':F.fila.length?'Guardar e ir para a próxima':'Guardar no armário';previa()}
 function abreForm(o={}){F={...limpaF(),...o};$('forca').value=34;preenche();if(!$('dForm').open)$('dForm').showModal();$('dForm').scrollTop=0}
 $('pTipo').innerHTML=TIPOS.map(([t,,um])=>`<label><input type="radio" name="tipo" value="${t}"><span>${um}</span></label>`).join('');
 $('pCor').innerHTML=CORES.map(([n,h])=>`<label title="${n}"><input type="radio" name="cor" value="${n}" aria-label="${n}"><span><i style="background:${h[0]==='#'?h:'conic-gradient(#cc2f2c 0 25%,#f2c638 0 50%,#2546c7 0 75%,#3f7d4c 0)'}"></i></span></label>`).join('');
-$('form').addEventListener('change',e=>{if(e.target.name==='tipo'){F.tipo=e.target.value;marcaClima()}else if(e.target.name==='clima')F.clima=e.target.value;else if(e.target.id==='chuva')F.chuva=e.target.checked;else if(e.target.name==='cor')F.cor=e.target.value;else if(e.target.id!=='recorta'&&e.target.id!=='forca')return;previa()});
+$('form').addEventListener('change',e=>{if(e.target.name==='tipo'){F.tipo=e.target.value;marcaClima()}else if(e.target.name==='clima')F.clima=e.target.value;else if(e.target.id==='chuva')F.chuva=e.target.checked;else if(e.target.id==='trab')F.trabalho=e.target.checked;else if(e.target.name==='cor')F.cor=e.target.value;else if(e.target.id!=='recorta'&&e.target.id!=='forca')return;previa()});
 $('nome').addEventListener('input',()=>{F.nome=$('nome').value;marcaClima()});
 $('nova').onclick=()=>abreForm();$('bFoto').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const fs=[...$('file').files];$('file').value='';if(!fs.length)return;if(!F.id&&fs.length>1){F.fila=fs.slice(1);F.tot=fs.length;F.n=1;preenche()}await usaFoto(fs[0])};
@@ -114,16 +114,16 @@ $('bAuto').onclick=async()=>{const b=$('bAuto'),alvo=F;b.disabled=true;b.textCon
 }catch(e){console.error(e);toast(e?.code==='rate_limited'?'Limite atingido por agora. Preencha à mão.':'O Claude não conseguiu ler a foto. Preencha à mão.')}finally{b.disabled=false;b.textContent='Preencher com Claude'}};
 $('form').onsubmit=async e=>{e.preventDefault();const f=F,b=$('bSalva');if(b.disabled)return;const um=TIPOS.find(t=>t[0]===f.tipo)[2],nome=f.nome.trim()||`${um} ${f.cor.toLowerCase()}`;b.disabled=true;let foto=f.foto;const velha=f.foto;
   try{if(f.src){b.textContent='Guardando…';const blob=await blobDe(f.cv);if(assets){foto=(await assets.upload(blob)).id}else{foto=uid()}S.urls[foto]=URL.createObjectURL(blob)}
-    const antes=f.id?S.pecas.get(f.id):null;grava('pecas',f.id||uid(),{nome,tipo:f.tipo,cor:f.cor,clima:f.clima||palpite(nome,f.tipo),chuva:!!f.chuva,foto:foto||null,criada:antes?.criada||Date.now()});
+    const antes=f.id?S.pecas.get(f.id):null;grava('pecas',f.id||uid(),{nome,tipo:f.tipo,cor:f.cor,clima:f.clima||palpite(nome,f.tipo),chuva:!!f.chuva,trabalho:f.trabalho??vaiTrab(nome),foto:foto||null,criada:antes?.criada||Date.now()});
     if(f.id&&velha&&velha!==foto&&assets)assets.delete(velha).catch(console.error);
     if(f.fila.length){const [p,...resto]=f.fila;abreForm({fila:resto,n:f.n+1,tot:f.tot,tipo:f.tipo});await usaFoto(p)}else{$('dForm').close();toast(f.id?'Mudanças salvas.':'Peça guardada.')}
   }catch(e){console.error(e);toast('Não consegui enviar a foto. Tente de novo.')}finally{b.disabled=false;if($('dForm').open)$('bSalva').textContent=F.id?'Salvar mudanças':F.fila.length?'Guardar e ir para a próxima':'Guardar no armário'}};
 
 let det=null;
-function abreDet(id){const p=S.pecas.get(id);if(!p)return;det=id;const u=usosDe(id),h=u.includes(dia());$('dT').textContent=p.nome;$('dimg').innerHTML=pic(p);const i=$('dimg').firstChild;i.style.height='100%';$('ddl').innerHTML=[['Tipo',TIPOS.find(t=>t[0]===p.tipo)?.[2]],['Cor',p.cor],['Bom para',CLIMAS.find(c=>c[0]===climaDe(p))[1]+(p.chuva?' e chuva':'')],['Usos',u.length],['Última vez',quando(u.at(-1))]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');$('dUsei').textContent=h?'Desfazer uso de hoje':'Usei hoje';$('dDel').textContent='Apagar';$('dDel').dataset.ok='';if(!$('dDet').open)$('dDet').showModal()}
+function abreDet(id){const p=S.pecas.get(id);if(!p)return;det=id;const u=usosDe(id),h=u.includes(dia());$('dT').textContent=p.nome;$('dimg').innerHTML=pic(p);const i=$('dimg').firstChild;i.style.height='100%';$('ddl').innerHTML=[['Tipo',TIPOS.find(t=>t[0]===p.tipo)?.[2]],['Cor',p.cor],['Bom para',CLIMAS.find(c=>c[0]===climaDe(p))[1]+(p.chuva?' e chuva':'')],['Trabalho',serveTrab(p)?'Sim':'Não'],['Usos',u.length],['Última vez',quando(u.at(-1))]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');$('dUsei').textContent=h?'Desfazer uso de hoje':'Usei hoje';$('dDel').textContent='Apagar';$('dDel').dataset.ok='';if(!$('dDet').open)$('dDet').showModal()}
 $('dUsei').onclick=()=>{const d=dia(),a=S.usos.get(d)?.pecas||[],n=a.includes(det)?a.filter(x=>x!==det):[...a,det];grava('usos',d,n.length?{pecas:n,em:Date.now()}:null);abreDet(det)};
 $('dMontar').onclick=()=>{const p=S.pecas.get(det);S.sel[p.tipo]=det;$('dDet').close();troca('montar')};
-$('dEdit').onclick=()=>{const p=S.pecas.get(det);$('dDet').close();abreForm({id:det,nome:p.nome,tipo:p.tipo,cor:p.cor,foto:p.foto,clima:p.clima,chuva:p.chuva})};
+$('dEdit').onclick=()=>{const p=S.pecas.get(det);$('dDet').close();abreForm({id:det,nome:p.nome,tipo:p.tipo,cor:p.cor,foto:p.foto,clima:p.clima,chuva:p.chuva,trabalho:p.trabalho??null})};
 $('dDel').onclick=()=>{const b=$('dDel');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Toque de novo para apagar';return}const p=S.pecas.get(det);$('dDet').close();grava('pecas',det,null);if(p.foto&&assets)assets.delete(p.foto).catch(console.error);toast('Peça apagada.')};
 
 // Claro é o padrão; o escuro só entra se a pessoa ligar, e fica lembrado neste aparelho
@@ -154,8 +154,13 @@ addEventListener('resize',()=>{if(S.tab==='montar')poe(false)});
 const CLIMAS=[['leve','Calor',28],['medio','Ameno',21],['quente','Frio',13]],ALVO={leve:28,medio:21,quente:13};
 const palpite=(nome,tipo)=>{const n=(nome||'').toLowerCase();if(/moletom|l[ãa]\b|tric[ôo]|su[ée]ter|flanela|puffer|sobretudo|t[ée]rmic|veludo|fleece|forrad|gola alta|cachecol|gorro|luva|bota/.test(n))return'quente';if(/bermuda|short|regata|camiseta|sand[áa]lia|chinelo|linho|polo|bon[ée]|[óo]culos/.test(n))return'leve';return tipo==='cima'?'leve':'medio'};
 const climaDe=p=>ALVO[p.clima]?p.clima:palpite(p.nome,p.tipo);
+// Trabalho: de segunda a sexta, menos feriado nacional; a pessoa pode trocar o dia no cartão
+const vaiTrab=nome=>!/bermuda|short|regata|chinelo|sand[áa]lia|crocs|sunga|pijama|academia/i.test(nome||''),serveTrab=p=>p.trabalho??vaiTrab(p.nome);
+const FERIADOS=['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'];
+const sextaSanta=a=>{const f=Math.floor,g=a%19,c=f(a/100),h=(c-f(c/4)-f((8*c+13)/25)+19*g+15)%30,i=h-f(h/28)*(1-f(29/(h+1))*f((21-g)/11)),j=(a+f(a/4)+i+2-c+f(c/4))%7,l=i-j,m=3+f((l+40)/44);return dia(new Date(a,m-1,l+28-31*f(m/4)-2))};
+const feriado=d=>FERIADOS.includes(d.slice(5))||d===sextaSanta(+d.slice(0,4)),util=d=>{const s=new Date(d+'T12:00').getDay();return s>0&&s<6&&!feriado(d)};
 const guarda=(k,v)=>{try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}},le=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-let T=le('tempo'),LUGAR=le('lugar'),HOJE=le('lookHoje'),tErro='',tBusca=false;
+let T=le('tempo'),LUGAR=le('lugar'),HOJE=le('lookHoje'),MODO=le('modoDia'),tErro='',tBusca=false;
 const TIC={sol:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>',nuvem:'<path d="M7 19h10a4.200 4.200 0 0 0 .6-8.350A6 6 0 0 0 6.100 11.200 4 4 0 0 0 7 19z"/>',chuva:'<path d="M7 15.500h10a4 4 0 0 0 .6-7.950A6 6 0 0 0 6.100 8 3.800 3.800 0 0 0 7 15.500zM8.500 18.500l-1 2.500M12.500 18.500l-1 2.500M16.500 18.500l-1 2.500"/>'};
 const icoT=c=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TIC[c<=1?'sol':c<51?'nuvem':'chuva']}</svg>`;
 const nomeT=c=>c<=1?'Céu limpo':c===2?'Parcialmente nublado':c<=48?(c>=45?'Neblina':'Nublado'):c<=57?'Garoa':c<=67||(c>=80&&c<=82)?'Chuva':c>=95?'Trovoadas':'Neve';
@@ -167,31 +172,33 @@ async function buscaTempo(forca){if(!LUGAR||tBusca)return;if(!forca&&T&&T.lat===
   const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LUGAR.lat}&longitude=${LUGAR.lon}&current=temperature_2m,weather_code&hourly=apparent_temperature,precipitation_probability&timezone=auto&forecast_days=2`);if(!r.ok)throw new Error('HTTP '+r.status);T=resumo(await r.json());tErro='';guarda('tempo',T)
 }catch(e){console.error(e);tErro=navigator.onLine===false?'Sem internet para ver a previsão.':'A previsão não respondeu agora.'}finally{tBusca=false;render()}}
 const tempoVale=()=>T&&LUGAR&&T.lat===LUGAR.lat&&T.lon===LUGAR.lon&&T.dia>=dia()&&Date.now()-T.em<432e5;
+const trabalha=()=>MODO?.dia===T.dia?MODO.trabalho:util(T.dia);
 const NEUTRA=new Set(['Preto','Cinza','Branco','Bege','Marrom','Jeans','Azul-marinho','Grafite','Off-white','Verde-militar']);
-function sugere(n){const hj=dia(),semente=hj+n,acaso=id=>{let h=7;for(const c of id+semente)h=(h*31+c.charCodeAt(0))>>>0;return h%1000/1000};
+function sugere(n){const hj=T.dia,tr=trabalha(),semente=hj+n,acaso=id=>{let h=7;for(const c of id+semente)h=(h*31+c.charCodeAt(0))>>>0;return h%1000/1000};
   const meio=(T.min+T.max)/2,molha=T.chuva>=50,frioFim=T.min<19;
   const nota=(p,alvo)=>{const u=usosDe(p.id).filter(d=>d<hj).at(-1),ds=u?(Date.now()-new Date(u+'T12:00'))/864e5:30;return -Math.abs(ALVO[climaDe(p)]-alvo)/3.500+Math.min(ds,30)/20-(ds<2.500?1.500:0)+(molha&&p.chuva?2.500:0)+acaso(p.id)*(n?2.200:.8)};
-  const top=(t,alvo)=>lista().filter(p=>p.tipo===t).map(p=>({p,v:nota(p,alvo)})).sort((a,b)=>b.v-a.v).slice(0,7),ou=a=>a.length?a:[{p:null,v:0}];
-  const A=ou(top('cima',Math.max(meio,frioFim?19:0))),B=ou(top('baixo',meio-1)),C=ou(top('calcados',molha?18:meio-2)),K=frioFim||(molha&&S.pecas.size&&lista().some(p=>p.tipo==='casacos'&&p.chuva))?ou(top('casacos',T.min+(T.min<14?0:4))):[{p:null,v:0}];
+  const top=(t,alvo)=>lista().filter(p=>p.tipo===t&&(!tr||serveTrab(p))).map(p=>({p,v:nota(p,alvo)})).sort((a,b)=>b.v-a.v).slice(0,7),ou=a=>a.length?a:[{p:null,v:0}];
+  const A=ou(top('cima',Math.max(meio,frioFim?19:0))),B=ou(top('baixo',meio-1)),C=ou(top('calcados',molha?18:meio-2)),K=frioFim||(molha&&S.pecas.size&&lista().some(p=>p.tipo==='casacos'&&p.chuva&&(!tr||serveTrab(p))))?ou(top('casacos',T.min+(T.min<14?0:4))):[{p:null,v:0}];
   let m=null;for(const a of A)for(const b of B)for(const c of C)for(const k of K){const ps=[k.p,a.p,b.p,c.p].filter(Boolean),vivas=new Set(ps.filter(p=>!NEUTRA.has(p.cor)).map(p=>p.cor));let v=a.v+b.v+c.v+k.v-Math.max(0,vivas.size-1)*2;if(a.p&&b.p&&a.p.cor===b.p.cor&&!NEUTRA.has(a.p.cor))v-=2;v-=Math.max(0,ps.filter(p=>p.cor==='Estampado').length-1)*2;if(vivas.size===1)v+=.4;if(!m||v>m.v)m={v,ids:ps.map(p=>p.id)}}
   return m.ids}
-const chaveT=()=>`${T.dia}|${Math.round((T.min+T.max)/8)}|${T.min<19}|${T.chuva>=50}|${TIPOS.map(([t])=>lista().some(p=>p.tipo===t)?1:0).join('')}`;
-const vestiu=()=>HOJE?.vestido===dia();
+const chaveT=()=>`${T.dia}|${Math.round((T.min+T.max)/8)}|${T.min<19}|${T.chuva>=50}|${trabalha()}|${TIPOS.map(([t])=>lista().some(p=>p.tipo===t&&(!trabalha()||serveTrab(p)))?1:0).join('')}`;
+const vestiu=()=>HOJE?.vestido===dia()&&!T?.amanha;
 function lookHoje(){if(!tempoVale()||!S.pecas.size)return[];const k=chaveT();if(!HOJE||(HOJE.k!==k&&!vestiu())||HOJE.ids.some(i=>!S.pecas.has(i))){HOJE={k,n:0,ids:sugere(0)};guarda('lookHoje',HOJE)}return HOJE.ids}
 function motivo(ids){const ps=ids.map(i=>S.pecas.get(i)),tem=t=>ps.some(p=>p.tipo===t),f=[];
-  if(T.min<19)f.push(tem('casacos')?(T.max-T.min>=6?`Leve o casaco: a sensação cai para ${T.min}°.`:`Dia frio, com sensação de até ${T.min}°.`):`Esfria até ${T.min}° e falta um casaco no armário.`);else if(T.max>=28)f.push(`Dia quente, com sensação de até ${T.max}°.`);else f.push('Temperatura amena o dia todo.');
+  if(T.min<19)f.push(tem('casacos')?(T.max-T.min>=6?`Leve o casaco: a sensação cai para ${T.min}°.`:`Dia frio, com sensação de até ${T.min}°.`):`Esfria até ${T.min}° e falta um casaco${trabalha()?' de trabalho':''} no armário.`);else if(T.max>=28)f.push(`Dia quente, com sensação de até ${T.max}°.`);else f.push('Temperatura amena o dia todo.');
   if(T.chuva>=50)f.push(ps.some(p=>p.chuva)?`${T.chuva}% de chance de chuva: escolhi peça que pode molhar.`:`${T.chuva}% de chance de chuva: leve guarda-chuva.`);
-  const falta=[['cima','parte de cima'],['baixo','parte de baixo'],['calcados','calçado']].filter(([t])=>!tem(t)).map(x=>x[1]);if(falta.length)f.push(`Para completar, cadastre: ${falta.join(', ')}.`);return f.join(' ')}
+  const falta=[['cima','parte de cima'],['baixo','parte de baixo'],['calcados','calçado']].filter(([t])=>!tem(t)).map(x=>x[1]);if(falta.length)f.push(`Para completar, cadastre${trabalha()?' para o trabalho':''}: ${falta.join(', ')}.`);return f.join(' ')}
 function rHoje(){const el=$('hoje');if(!S.ready)return el.hidden=true;el.hidden=false;
   if(!LUGAR){el.innerHTML='<div class="hv"><h2>Look de hoje</h2><p>Diga onde você está e eu combino suas roupas com a previsão do tempo.</p><button class="btn w" data-h="lugar">Escolher local</button></div>';return}
   const v=tempoVale();
   const topo=`<div class="ht"><h2>${v&&T.amanha?'Look de amanhã':'Look de hoje'}</h2><button data-h="lugar">${esc(LUGAR.nome)}</button></div>`;
   if(!v){el.innerHTML=topo+`<p class="hm">${esc(tErro||'Vendo a previsão…')}</p>${tErro?'<button class="btn w" data-h="tenta">Tentar de novo</button>':''}`;return}
-  const ids=lookHoje(),tempo=`<div class="hc">${icoT(T.cod)}<b>${T.agora}°</b><span>${nomeT(T.cod)}<br>Sensação de ${T.min}° a ${T.max}°<br>Chuva: ${T.chuva}%</span></div>`;
-  el.innerHTML=topo+tempo+(ids.length?`<div class="hp">${ids.map(i=>{const p=S.pecas.get(i);return `<button data-id="${esc(i)}" aria-label="${esc(p.nome)}">${pic(p)}</button>`}).join('')}</div><p class="hm">${esc(motivo(ids))}</p><div class="hb">${T.amanha?'':`<button class="btn w" data-h="vestir" ${vestiu()?'disabled':''}>${vestiu()?'Vestido hoje':'Vestir hoje'}</button>`}<button class="btn g" data-h="outra">Outra sugestão</button></div>`:'<p class="hm">Cadastre suas roupas para receber a primeira sugestão.</p>')+'<a href="https://open-meteo.com/" target="_blank" rel="noopener">Previsão: Open-Meteo</a>'}
+  const tr=trabalha(),ids=lookHoje(),modo=vestiu()?'':`<div class="hd" role="group" aria-label="Tipo de dia"><button data-h="trab" aria-pressed="${tr}">Trabalho</button><button data-h="livre" aria-pressed="${!tr}">Livre</button></div>`,tempo=`<div class="hc">${icoT(T.cod)}<b>${T.agora}°</b><span>${nomeT(T.cod)}<br>Sensação de ${T.min}° a ${T.max}°<br>Chuva: ${T.chuva}%</span></div>`;
+  el.innerHTML=topo+modo+tempo+(ids.length?`<div class="hp">${ids.map(i=>{const p=S.pecas.get(i);return `<button data-id="${esc(i)}" aria-label="${esc(p.nome)}">${pic(p)}</button>`}).join('')}</div><p class="hm">${esc(motivo(ids))}</p><div class="hb">${T.amanha?'':`<button class="btn w" data-h="vestir" ${vestiu()?'disabled':''}>${vestiu()?'Vestido hoje':'Vestir hoje'}</button>`}<button class="btn g" data-h="outra">Outra sugestão</button></div>`:'<p class="hm">Cadastre suas roupas para receber a primeira sugestão.</p>')+'<a href="https://open-meteo.com/" target="_blank" rel="noopener">Previsão: Open-Meteo</a>'}
 $('hoje').onclick=e=>{const p=e.target.closest('[data-id]'),b=e.target.closest('[data-h]');if(p)return abreDet(p.dataset.id);if(!b)return;const h=b.dataset.h;
   if(h==='lugar'){$('achados').innerHTML='';$('cidade').value='';$('lMsg').textContent='';$('dLugar').showModal()}
   else if(h==='tenta'){tErro='';render();buscaTempo(true)}
+  else if(h==='trab'||h==='livre'){MODO={dia:T.dia,trabalho:h==='trab'};guarda('modoDia',MODO);render();$('hoje').querySelector('[data-h='+h+']')?.focus()}
   else if(h==='vestir'){HOJE.vestido=dia();guarda('lookHoje',HOJE);veste(HOJE.ids)}
   else if(h==='outra'){const antes=HOJE.ids.join();let n=HOJE.n,ids;do ids=sugere(++n);while(ids.join()===antes&&n<HOJE.n+25);if(ids.join()===antes)toast('Com as peças de agora, esta é a melhor combinação.');HOJE={k:HOJE.k,n,ids};guarda('lookHoje',HOJE);render()}};
 const poeLugar=l=>{LUGAR=l;guarda('lugar',l);tErro='';$('dLugar').close();render();buscaTempo(true)},duas=x=>Math.round(x*100)/100;
@@ -213,6 +220,6 @@ async function liga(){
 }
 const hot=window.claude?.hot;
 function inicia(d){if(d?.tab)S.tab=d.tab;if(d?.sel)S.sel=d.sel;render();if(d?.f)abreForm(d.f);liga();buscaTempo()}
-hot?.snapshot?.(()=>({tab:S.tab,sel:S.sel,f:$('dForm').open&&F?{id:F.id,nome:F.nome,tipo:F.tipo,cor:F.cor,foto:F.foto,clima:F.clima,chuva:F.chuva}:null}));
+hot?.snapshot?.(()=>({tab:S.tab,sel:S.sel,f:$('dForm').open&&F?{id:F.id,nome:F.nome,tipo:F.tipo,cor:F.cor,foto:F.foto,clima:F.clima,chuva:F.chuva,trabalho:F.trabalho}:null}));
 hot?.ready?hot.ready(inicia):inicia(hot?.data);
 }
