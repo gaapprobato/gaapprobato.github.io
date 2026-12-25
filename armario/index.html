@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-512.png">
 <script>try{if(localStorage.getItem('tema')==='escuro')document.documentElement.classList.add('escuro')}catch{}</script>
 </head>
-<body>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="estampa" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#f2c638"/><rect width="8" height="8" fill="#cc2f2c"/><rect x="8" y="8" width="8" height="8" fill="#2546c7"/></pattern></defs></svg>
 <div class="wrap">
 <header><div><h1 id="title">Meu <span>armário</span></h1><p id="sub">Abrindo as portas…</p></div><button id="tema" role="switch" aria-checked="false" aria-label="Modo escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sol"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M6.300 17.700l-1.400 1.400M19.100 4.900l-1.400 1.400"/></g><path class="lua" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button></header>
 <p id="note" hidden></p>
@@ -50,7 +50,7 @@
 <fieldset><legend>Tipo</legend><div class="pick" id="pTipo"></div></fieldset>
 <fieldset><legend>Bom para</legend><div class="pick" id="pClima"></div></fieldset>
 <label class="ck"><input type="checkbox" id="chuva">Pode pegar chuva</label>
-<fieldset><legend>Cor principal</legend><div class="pick sw" id="pCor"></div></fieldset>
+<fieldset><legend>Cor principal: <span id="corNome" style="font-weight:400"></span></legend><div class="pick sw" id="pCor"></div></fieldset>
 <button class="btn" id="bSalva">Guardar no armário</button></form></dialog>
 
 <dialog id="dDet" aria-labelledby="dT"><div class="in"><div class="top"><h2 id="dT"></h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div><div class="im" id="dimg"></div><dl id="ddl"></dl>

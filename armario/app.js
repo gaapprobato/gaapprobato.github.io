@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TIPOS=[['casacos','Casacos','Casaco'],['cima','Partes de cima','Parte de cima'],['baixo','Partes de baixo','Parte de baixo'],['calcados','Calçados','Calçado'],['acessorios','Acessórios','Acessório']];
-const CORES=[['Preto','#26252a'],['Cinza','#8d9096'],['Branco','#f7f6f3'],['Bege','#d9c3a0'],['Marrom','#75492f'],['Vermelho','#cc2f2c'],['Rosa','#ef9db5'],['Laranja','#ec7a2c'],['Amarelo','#f2c638'],['Verde','#3f7d4c'],['Azul-claro','#8fb9e3'],['Jeans','#4a6d99'],['Azul-marinho','#1f2c52'],['Roxo','#71489c']];
+const CORES=[['Preto','#26252a'],['Grafite','#4a4c52'],['Cinza','#8d9096'],['Branco','#f7f6f3'],['Off-white','#e9e2d0'],['Bege','#d9c3a0'],['Marrom','#75492f'],['Verde-militar','#5d6344'],['Jeans','#4a6d99'],['Azul-marinho','#1f2c52'],['Vermelho','#cc2f2c'],['Vinho','#6a1f33'],['Rosa','#ef9db5'],['Laranja','#ec7a2c'],['Amarelo','#f2c638'],['Verde','#3f7d4c'],['Azul-claro','#8fb9e3'],['Azul royal','#2546c7'],['Roxo','#71489c'],['Estampado','url(#estampa)']];
 const HEX=Object.fromEntries(CORES);
 const SIL={
 casacos:'<path class="f" d="M36 10 14 20 5 78l14 3 6-34v45h50V47l6 34 14-3-9-58-22-10-14 9z"/><path class="g" d="M50 19v73M36 10l14 30 14-30M31 66h11M58 66h11"/>',
@@ -10,7 +10,7 @@ baixo:'<path class="f" d="M28 5h44l8 90H57L50 36l-7 59H20z"/><path class="g" d="
 calcados:'<path class="f" d="M8 40c8 5 17 5 24-4 9 14 23 20 44 22 13 2 17 9 16 18H8z"/><path class="s" d="M6 74h88v7a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z"/><path class="g" d="m39 45-8 8M47 51l-8 9M56 55l-7 9"/>',
 acessorios:'<path class="f" d="M12 62c0-28 15-42 34-42s33 14 33 40z"/><path class="f" d="M40 60c20-6 46-2 55 10-16 0-36 0-55-3z"/><path class="g" d="M46 20c-7 12-9 26-8 41M46 20c10 8 15 22 15 37"/>'};
 const HOOK='<svg class="hook" viewBox="0 0 64 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M27 7a5.5 5.5 0 1 1 7 5.200c-2 .8-2 2-2 4.800L6 31h52L32 17"/></svg>';
-const sil=(t,cor)=>{const c=HEX[cor]||'#8d9096',dark=/^(Branco|Bege|Amarelo|Rosa|Azul-claro)$/.test(cor);return `<svg class="sil" viewBox="0 0 100 100" aria-hidden="true">${SIL[t]||SIL.cima}</svg>`.replace(/class="f"/g,`fill="${c}" stroke="#241512" stroke-opacity="${dark?.45:.25}" stroke-width="1.4" stroke-linejoin="round"`).replace(/class="s"/g,'fill="#fff" stroke="#241512" stroke-opacity=".4" stroke-width="1.4"').replace(/class="g"/g,`fill="none" stroke="${dark?'#241512':'#fff'}" stroke-opacity=".45" stroke-width="1.8" stroke-linecap="round"`)};
+const sil=(t,cor)=>{const c=HEX[cor]||'#8d9096',dark=/^(Branco|Off-white|Estampado|Bege|Amarelo|Rosa|Azul-claro)$/.test(cor);return `<svg class="sil" viewBox="0 0 100 100" aria-hidden="true">${SIL[t]||SIL.cima}</svg>`.replace(/class="f"/g,`fill="${c}" stroke="#241512" stroke-opacity="${dark?.45:.25}" stroke-width="1.4" stroke-linejoin="round"`).replace(/class="s"/g,'fill="#fff" stroke="#241512" stroke-opacity=".4" stroke-width="1.4"').replace(/class="g"/g,`fill="none" stroke="${dark?'#241512':'#fff'}" stroke-opacity=".45" stroke-width="1.8" stroke-linecap="round"`)};
 const pic=p=>`<span class="im">${p.foto&&(/^[\w-]+$/.test(p.foto)||S.urls[p.foto])?`<img alt="" loading="lazy" src="${esc(S.urls[p.foto]||'/_blob/'+p.foto)}">`:sil(p.tipo,p.cor)}</span>`;
 
 const S={pecas:new Map(),looks:new Map(),usos:new Map(),urls:window.armarioUrls||{},tab:'armario',sel:{},ready:false};
@@ -92,16 +92,16 @@ const blobDe=(c,png=true)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error
 function previa(){
   if(F.src){F.cv=$('recorta').checked?apara(recorta(F.src,+$('forca').value)):apara(F.src);F.cv.style.cssText='max-width:100%;max-height:196px';$('prev').replaceChildren(F.cv)}
   else $('prev').innerHTML=pic({foto:F.foto,tipo:F.tipo,cor:F.cor});
-  $('cut').hidden=!F.src;$('bFoto').textContent=F.src||F.foto?'Trocar foto':'Escolher foto';$('bAuto').hidden=!F.src||!sample||!sample.temImg;
+  $('corNome').textContent=F.cor;$('cut').hidden=!F.src;$('bFoto').textContent=F.src||F.foto?'Trocar foto':'Escolher foto';$('bAuto').hidden=!F.src||!sample||!sample.temImg;
 }
 // Cor principal: a mais comum entre as cores da lista, só nos pontos visíveis do meio da peça
-function corDe(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,n={},P=CORES.map(([k,x])=>[k,...[1,3,5].map(i=>parseInt(x.slice(i,i+2),16))]);for(let y=h>>3;y<h*7/8;y+=5)for(let x=0;x<w;x+=5){const i=(y*w+x)*4;if(d[i+3]<200)continue;let m=1e9,q;for(const[k,r,g,b]of P){const e=2*(d[i]-r)**2+4*(d[i+1]-g)**2+3*(d[i+2]-b)**2;if(e<m)m=e,q=k}n[q]=(n[q]||0)+1}return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Preto'}
+function corDe(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,n={},P=CORES.filter(c=>c[1][0]==='#').map(([k,x])=>[k,...[1,3,5].map(i=>parseInt(x.slice(i,i+2),16))]);for(let y=h>>3;y<h*7/8;y+=5)for(let x=0;x<w;x+=5){const i=(y*w+x)*4;if(d[i+3]<200)continue;let m=1e9,q;for(const[k,r,g,b]of P){const e=2*(d[i]-r)**2+4*(d[i+1]-g)**2+3*(d[i+2]-b)**2;if(e<m)m=e,q=k}n[q]=(n[q]||0)+1}return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Preto'}
 async function usaFoto(file){try{F.src=await abreImg(file);const b=borda(F.src);$('recorta').checked=!b.vazio&&b.liso;previa();if(!F.id&&(b.vazio||b.liso)){F.cor=corDe(F.cv);preenche()}}catch(e){console.error(e);F.src=null;previa();toast('Não consegui abrir essa imagem. Tente em JPEG ou PNG.')}}
 const marcaClima=()=>{const c=F.clima||palpite(F.nome,F.tipo);document.querySelectorAll('[name=clima]').forEach(r=>r.checked=r.value===c)};
 function preenche(){marcaClima();$('chuva').checked=!!F.chuva;$('nome').value=F.nome;document.querySelectorAll('[name=tipo]').forEach(r=>r.checked=r.value===F.tipo);document.querySelectorAll('[name=cor]').forEach(r=>r.checked=r.value===F.cor);$('fT').textContent=F.id?'Editar peça':F.tot>1?`Nova peça, ${F.n} de ${F.tot}`:'Nova peça';$('bSalva').textContent=F.id?'Salvar mudanças':F.fila.length?'Guardar e ir para a próxima':'Guardar no armário';previa()}
 function abreForm(o={}){F={...limpaF(),...o};$('forca').value=34;preenche();if(!$('dForm').open)$('dForm').showModal();$('dForm').scrollTop=0}
 $('pTipo').innerHTML=TIPOS.map(([t,,um])=>`<label><input type="radio" name="tipo" value="${t}"><span>${um}</span></label>`).join('');
-$('pCor').innerHTML=CORES.map(([n,h])=>`<label title="${n}"><input type="radio" name="cor" value="${n}" aria-label="${n}"><span><i style="background:${h}"></i></span></label>`).join('');
+$('pCor').innerHTML=CORES.map(([n,h])=>`<label title="${n}"><input type="radio" name="cor" value="${n}" aria-label="${n}"><span><i style="background:${h[0]==='#'?h:'conic-gradient(#cc2f2c 0 25%,#f2c638 0 50%,#2546c7 0 75%,#3f7d4c 0)'}"></i></span></label>`).join('');
 $('form').addEventListener('change',e=>{if(e.target.name==='tipo'){F.tipo=e.target.value;marcaClima()}else if(e.target.name==='clima')F.clima=e.target.value;else if(e.target.id==='chuva')F.chuva=e.target.checked;else if(e.target.name==='cor')F.cor=e.target.value;else if(e.target.id!=='recorta'&&e.target.id!=='forca')return;previa()});
 $('nome').addEventListener('input',()=>{F.nome=$('nome').value;marcaClima()});
 $('nova').onclick=()=>abreForm();$('bFoto').onclick=()=>$('file').click();
@@ -167,13 +167,13 @@ async function buscaTempo(forca){if(!LUGAR||tBusca)return;if(!forca&&T&&T.lat===
   const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LUGAR.lat}&longitude=${LUGAR.lon}&current=temperature_2m,weather_code&hourly=apparent_temperature,precipitation_probability&timezone=auto&forecast_days=2`);if(!r.ok)throw new Error('HTTP '+r.status);T=resumo(await r.json());tErro='';guarda('tempo',T)
 }catch(e){console.error(e);tErro=navigator.onLine===false?'Sem internet para ver a previsão.':'A previsão não respondeu agora.'}finally{tBusca=false;render()}}
 const tempoVale=()=>T&&LUGAR&&T.lat===LUGAR.lat&&T.lon===LUGAR.lon&&T.dia>=dia()&&Date.now()-T.em<432e5;
-const NEUTRA=new Set(['Preto','Cinza','Branco','Bege','Marrom','Jeans','Azul-marinho']);
+const NEUTRA=new Set(['Preto','Cinza','Branco','Bege','Marrom','Jeans','Azul-marinho','Grafite','Off-white','Verde-militar']);
 function sugere(n){const hj=dia(),semente=hj+n,acaso=id=>{let h=7;for(const c of id+semente)h=(h*31+c.charCodeAt(0))>>>0;return h%1000/1000};
   const meio=(T.min+T.max)/2,molha=T.chuva>=50,frioFim=T.min<19;
   const nota=(p,alvo)=>{const u=usosDe(p.id).filter(d=>d<hj).at(-1),ds=u?(Date.now()-new Date(u+'T12:00'))/864e5:30;return -Math.abs(ALVO[climaDe(p)]-alvo)/3.500+Math.min(ds,30)/20-(ds<2.500?1.500:0)+(molha&&p.chuva?2.500:0)+acaso(p.id)*(n?2.200:.8)};
   const top=(t,alvo)=>lista().filter(p=>p.tipo===t).map(p=>({p,v:nota(p,alvo)})).sort((a,b)=>b.v-a.v).slice(0,7),ou=a=>a.length?a:[{p:null,v:0}];
   const A=ou(top('cima',Math.max(meio,frioFim?19:0))),B=ou(top('baixo',meio-1)),C=ou(top('calcados',molha?18:meio-2)),K=frioFim||(molha&&S.pecas.size&&lista().some(p=>p.tipo==='casacos'&&p.chuva))?ou(top('casacos',T.min+(T.min<14?0:4))):[{p:null,v:0}];
-  let m=null;for(const a of A)for(const b of B)for(const c of C)for(const k of K){const ps=[k.p,a.p,b.p,c.p].filter(Boolean),vivas=new Set(ps.filter(p=>!NEUTRA.has(p.cor)).map(p=>p.cor));let v=a.v+b.v+c.v+k.v-Math.max(0,vivas.size-1)*2;if(a.p&&b.p&&a.p.cor===b.p.cor&&!NEUTRA.has(a.p.cor))v-=2;if(vivas.size===1)v+=.4;if(!m||v>m.v)m={v,ids:ps.map(p=>p.id)}}
+  let m=null;for(const a of A)for(const b of B)for(const c of C)for(const k of K){const ps=[k.p,a.p,b.p,c.p].filter(Boolean),vivas=new Set(ps.filter(p=>!NEUTRA.has(p.cor)).map(p=>p.cor));let v=a.v+b.v+c.v+k.v-Math.max(0,vivas.size-1)*2;if(a.p&&b.p&&a.p.cor===b.p.cor&&!NEUTRA.has(a.p.cor))v-=2;v-=Math.max(0,ps.filter(p=>p.cor==='Estampado').length-1)*2;if(vivas.size===1)v+=.4;if(!m||v>m.v)m={v,ids:ps.map(p=>p.id)}}
   return m.ids}
 const chaveT=()=>`${T.dia}|${Math.round((T.min+T.max)/8)}|${T.min<19}|${T.chuva>=50}|${TIPOS.map(([t])=>lista().some(p=>p.tipo===t)?1:0).join('')}`;
 const vestiu=()=>HOJE?.vestido===dia();
