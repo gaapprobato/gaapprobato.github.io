@@ -100,3 +100,7 @@ label.l,fieldset{display:grid;gap:8px;font-weight:500;font-size:15px;border:0;pa
 #achados{display:grid;gap:6px}#achados button{min-height:46px;padding:8px 18px;border-radius:20px;background:var(--in);text-align:left}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}.ck input{width:22px;height:22px;accent-color:var(--act)}
 @media(min-width:900px){#hoje{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:28px;align-items:start}#hoje[hidden]{display:none}#hoje>*{grid-column:1}#hoje .hp{grid-column:2;grid-row:1/7;height:100%;align-items:center}.hp .im{height:170px}}
+
+#rFoto{position:relative;width:fit-content;max-width:100%;margin:auto;border-radius:20px;background:var(--in)}#rFoto canvas{display:block;max-width:100%;max-height:min(52vh,460px);border-radius:20px}
+.pin{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center;touch-action:none;cursor:grab;border-radius:50%}.pin:active{cursor:grabbing}.pin i{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #212121,0 2px 8px #0006}
+.pin b{position:absolute;left:38px;top:50%;translate:0 -50%;padding:5px 10px;border-radius:999px;font:500 13px/1.2 Geist,sans-serif;color:#212121;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #0003}.pin.e b{left:auto;right:38px}

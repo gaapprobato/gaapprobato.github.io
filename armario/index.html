@@ -26,7 +26,7 @@
 <div class="panel" id="stage"></div>
 <div id="resumo" aria-hidden="true"></div>
 <p id="why" aria-live="polite"></p>
-<div class="acts"><button class="btn" id="vestir">Vestir hoje</button><button class="btn alt" id="salvar">Salvar look</button><button class="btn alt" id="sortear" style="grid-column:1/-1">Sortear combinação</button></div>
+<div class="acts"><button class="btn" id="vestir">Vestir hoje</button><button class="btn alt" id="salvar">Salvar look</button><button class="btn alt" id="sortear">Sortear</button><button class="btn alt" id="bRef">Usar uma foto</button></div><input type="file" id="fRef" accept="image/*" hidden>
 </main>
 
 <main id="v-looks" hidden>
@@ -60,6 +60,12 @@
 <button type="button" class="btn" id="bGps">Usar minha localização</button>
 <label class="l">Ou busque a cidade<input class="fld" id="cidade" placeholder="Ex.: São Paulo" autocomplete="off" enterkeyhint="search"></label><button class="btn alt">Buscar</button>
 <p class="hint" id="lMsg" role="status"></p><div id="achados"></div><p class="hint">Só o local aproximado vai para o serviço de previsão. Suas roupas não saem do aparelho.</p></form></dialog>
+<dialog id="dRef" aria-labelledby="rT"><div class="in"><div class="top"><h2 id="rT">Look de referência</h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
+<p class="hint">Arraste cada ponto até a peça na foto. O app lê a cor ali e procura a mais parecida no seu armário.</p>
+<div id="rFoto"></div>
+<fieldset><legend>O que aparece na foto</legend><div class="pick" id="rTipos"></div></fieldset>
+<div class="two"><button type="button" class="btn" id="rMonta">Montar com as minhas</button><button type="button" class="btn alt" id="rTroca">Trocar foto</button></div>
+<p class="hint">A foto não é salva nem sai deste aparelho.</p></div></dialog>
 <dialog id="dLook" aria-labelledby="lT"><form id="lForm"><div class="top"><h2 id="lT">Salvar look</h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div><label class="l">Nome do look<input class="fld" id="lNome" maxlength="50" placeholder="Ex.: Sexta no escritório" autocomplete="off"></label><button class="btn">Salvar</button></form></dialog>
 <div id="toast" role="status" hidden></div>
 
