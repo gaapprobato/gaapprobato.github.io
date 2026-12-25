@@ -33,7 +33,7 @@
 <section><h2>Últimos 7 dias</h2><div class="week" id="week"></div></section>
 <section><h2>Looks salvos</h2><div class="grid" id="looks"></div></section>
 <section id="idleS"><h2>Peças paradas</h2><div class="panel idle" id="idle"></div></section>
-<section><h2>Cópia de segurança</h2><p style="color:var(--soft);margin-bottom:14px;max-width:56ch">Suas roupas ficam só neste aparelho. Guarde uma cópia no app Arquivos de vez em quando, porque apagar o app da Tela de Início apaga o armário.</p><div class="chips"><button class="btn" id="bExp">Guardar cópia</button><button class="btn alt" id="bImp">Restaurar cópia</button></div><input type="file" id="fImp" accept=".json,application/json" hidden></section>
+<section><h2>Cópia de segurança</h2><p style="color:var(--soft);margin-bottom:14px;max-width:56ch">Suas roupas ficam só neste celular. Guarde uma cópia de vez em quando, porque limpar os dados do navegador ou apagar o app pode apagar o armário.</p><div class="chips"><button class="btn" id="bExp">Guardar cópia</button><button class="btn alt" id="bImp">Restaurar cópia</button></div><input type="file" id="fImp" accept=".json,application/json" hidden></section>
 </main>
 </div>
 
@@ -42,10 +42,10 @@
 <dialog id="dForm" aria-labelledby="fT"><form id="form">
 <div class="top"><h2 id="fT">Nova peça</h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
 <div id="prev"></div>
-<div class="two"><button type="button" class="btn" id="bFoto">Escolher foto</button><button type="button" class="btn alt" id="bAuto" hidden>Preencher com Claude</button></div>
-<input type="file" id="file" accept="image/*" multiple hidden>
+<div class="two"><button type="button" class="btn" id="bCam">Tirar foto</button><button type="button" class="btn alt" id="bFoto">Escolher da galeria</button><button type="button" class="btn alt" id="bAuto" hidden>Preencher com Claude</button></div>
+<input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <div class="cut" id="cut" hidden><label><input type="checkbox" id="recorta">Tirar fundo</label><input type="range" id="forca" min="8" max="90" value="34" aria-label="Força do recorte"></div>
-<p class="hint">Funciona melhor com a roupa sobre um fundo liso. No iPhone, você também pode recortar a peça no app Fotos e escolher a imagem já recortada.</p>
+<p class="hint">Estique a roupa sobre um fundo liso, de cor diferente da peça. Se o recorte ficar ruim, ajuste a barra ao lado de “Tirar fundo”.</p>
 <label class="l">Nome<input class="fld" id="nome" maxlength="60" placeholder="Ex.: Vestido florido" autocomplete="off"></label>
 <fieldset><legend>Tipo</legend><div class="pick" id="pTipo"></div></fieldset>
 <fieldset><legend>Bom para</legend><div class="pick" id="pClima"></div></fieldset>

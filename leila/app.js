@@ -98,7 +98,7 @@ const blobDe=(c,png=true)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error
 function previa(){
   if(F.src){F.cv=$('recorta').checked?apara(recorta(F.src,+$('forca').value)):apara(F.src);F.cv.style.cssText='max-width:100%;max-height:196px';$('prev').replaceChildren(F.cv)}
   else $('prev').innerHTML=pic({foto:F.foto,tipo:F.tipo,cor:F.cor,nome:F.nome});
-  $('cut').hidden=!F.src;$('bFoto').textContent=F.src||F.foto?'Trocar foto':'Escolher foto';$('bAuto').hidden=!F.src||!sample||!sample.temImg;
+  $('cut').hidden=!F.src;$('bCam').textContent=F.src||F.foto?'Tirar outra foto':'Tirar foto';$('bAuto').hidden=!F.src||!sample||!sample.temImg;
 }
 // Cor principal: a mais comum entre as cores da lista, só nos pontos visíveis do meio da peça
 function corDe(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,n={},P=CORES.map(([k,x])=>[k,...[1,3,5].map(i=>parseInt(x.slice(i,i+2),16))]);for(let y=h>>3;y<h*7/8;y+=5)for(let x=0;x<w;x+=5){const i=(y*w+x)*4;if(d[i+3]<200)continue;let m=1e9,q;for(const[k,r,g,b]of P){const e=2*(d[i]-r)**2+4*(d[i+1]-g)**2+3*(d[i+2]-b)**2;if(e<m)m=e,q=k}n[q]=(n[q]||0)+1}return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Preto'}
@@ -110,7 +110,7 @@ $('pTipo').innerHTML=TIPOS.map(([t,,um])=>`<label><input type="radio" name="tipo
 $('pCor').innerHTML=CORES.map(([n,h])=>`<label title="${n}"><input type="radio" name="cor" value="${n}" aria-label="${n}"><span><i style="background:${h}"></i></span></label>`).join('');
 $('form').addEventListener('change',e=>{if(e.target.name==='tipo'){F.tipo=e.target.value;marcaClima()}else if(e.target.name==='clima')F.clima=e.target.value;else if(e.target.id==='chuva')F.chuva=e.target.checked;else if(e.target.name==='cor')F.cor=e.target.value;else if(e.target.id!=='recorta'&&e.target.id!=='forca')return;previa()});
 $('nome').addEventListener('input',()=>{F.nome=$('nome').value;marcaClima();if(!F.src&&!F.foto)previa()});
-$('nova').onclick=()=>abreForm();$('bFoto').onclick=()=>$('file').click();
+$('nova').onclick=()=>abreForm();$('bFoto').onclick=()=>$('file').click();$('bCam').onclick=()=>$('cam').click();$('cam').onchange=async()=>{const f=$('cam').files[0];$('cam').value='';if(f)await usaFoto(f)};
 $('file').onchange=async()=>{const fs=[...$('file').files];$('file').value='';if(!fs.length)return;if(!F.id&&fs.length>1){F.fila=fs.slice(1);F.tot=fs.length;F.n=1;preenche()}await usaFoto(fs[0])};
 $('dForm').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();usaFoto(f)}});
 $('bAuto').onclick=async()=>{const b=$('bAuto'),alvo=F;b.disabled=true;b.textContent='Olhando a foto…';try{
