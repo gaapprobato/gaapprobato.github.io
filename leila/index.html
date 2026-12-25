@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Armário da Leila</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Armário">
+<meta name="theme-color" content="#ffe6da">
+<link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-512.png">
+<script>try{if(localStorage.getItem('leila-tema')==='escuro')document.documentElement.classList.add('escuro')}catch{}</script>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1 id="title">Armário da <span>Leila</span></h1><p id="sub">Abrindo as portas…</p></div><button id="tema" role="switch" aria-checked="false" aria-label="Modo escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sol"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M6.300 17.700l-1.400 1.400M19.100 4.900l-1.400 1.400"/></g><path class="lua" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button></header>
+<p id="note" hidden></p>
+
+<main id="v-armario">
+<section id="hoje" hidden></section>
+<div class="tools" id="tools"><input class="fld" id="busca" type="search" placeholder="Buscar por nome ou cor" aria-label="Buscar peça"><select class="fld" id="ordem" aria-label="Ordenar"><option value="novas">Mais novas</option><option value="usadas">Mais usadas</option><option value="paradas">Paradas há mais tempo</option></select></div>
+<div id="closet"></div>
+</main>
+
+<main id="v-montar" hidden>
+<form class="ask" id="ask" hidden><input class="fld" id="ocasiao" placeholder="Para onde? Ex.: escritório, dia frio" aria-label="Ocasião" maxlength="120"><button class="btn" id="sugerir">Sugerir</button></form>
+<div class="panel" id="stage"></div>
+<div id="resumo" aria-hidden="true"></div>
+<p id="why" aria-live="polite"></p>
+<div class="acts"><button class="btn" id="vestir">Vestir hoje</button><button class="btn alt" id="salvar">Salvar look</button><button class="btn alt" id="sortear" style="grid-column:1/-1">Sortear combinação</button></div>
+</main>
+
+<main id="v-looks" hidden>
+<section><h2>Últimos 7 dias</h2><div class="week" id="week"></div></section>
+<section><h2>Looks salvos</h2><div class="grid" id="looks"></div></section>
+<section id="idleS"><h2>Peças paradas</h2><div class="panel idle" id="idle"></div></section>
+<section><h2>Cópia de segurança</h2><p style="color:var(--soft);margin-bottom:14px;max-width:56ch">Suas roupas ficam só neste aparelho. Guarde uma cópia no app Arquivos de vez em quando, porque apagar o app da Tela de Início apaga o armário.</p><div class="chips"><button class="btn" id="bExp">Guardar cópia</button><button class="btn alt" id="bImp">Restaurar cópia</button></div><input type="file" id="fImp" accept=".json,application/json" hidden></section>
+</main>
+</div>
+
+<nav aria-label="Seções"><div><button data-tab="armario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7.2a2 2 0 1 1 2.700 1.900c-.5.2-.7.5-.7 1V11"/><path d="m12 11 9.200 6.300c.9.7.5 1.700-.6 1.700H3.400c-1.100 0-1.500-1-.6-1.700z"/></svg><span>Armário</span></button><button data-tab="montar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.830 2.180a2 2 0 0 0-1.660 0L2.600 6.080a1 1 0 0 0 0 1.830l8.580 3.910a2 2 0 0 0 1.660 0l8.580-3.900a1 1 0 0 0 0-1.830z"/><path d="m2 12 9.170 4.170a2 2 0 0 0 1.660 0L22 12"/><path d="m2 17 9.170 4.170a2 2 0 0 0 1.660 0L22 17"/></svg><span>Montar</span></button><button data-tab="looks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Looks</span></button><button class="btn" id="nova" aria-label="Nova peça"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nova</span></button></div></nav>
+
+<dialog id="dForm" aria-labelledby="fT"><form id="form">
+<div class="top"><h2 id="fT">Nova peça</h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
+<div id="prev"></div>
+<div class="two"><button type="button" class="btn" id="bFoto">Escolher foto</button><button type="button" class="btn alt" id="bAuto" hidden>Preencher com Claude</button></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div class="cut" id="cut" hidden><label><input type="checkbox" id="recorta">Tirar fundo</label><input type="range" id="forca" min="8" max="90" value="34" aria-label="Força do recorte"></div>
+<p class="hint">Funciona melhor com a roupa sobre um fundo liso. No iPhone, você também pode recortar a peça no app Fotos e escolher a imagem já recortada.</p>
+<label class="l">Nome<input class="fld" id="nome" maxlength="60" placeholder="Ex.: Vestido florido" autocomplete="off"></label>
+<fieldset><legend>Tipo</legend><div class="pick" id="pTipo"></div></fieldset>
+<fieldset><legend>Bom para</legend><div class="pick" id="pClima"></div></fieldset>
+<label class="ck"><input type="checkbox" id="chuva">Pode pegar chuva</label>
+<fieldset><legend>Cor principal</legend><div class="pick sw" id="pCor"></div></fieldset>
+<button class="btn" id="bSalva">Guardar no armário</button></form></dialog>
+
+<dialog id="dDet" aria-labelledby="dT"><div class="in"><div class="top"><h2 id="dT"></h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div><div class="im" id="dimg"></div><dl id="ddl"></dl>
+<div class="two"><button class="btn" id="dUsei"></button><button class="btn alt" id="dMontar">Montar com ela</button></div><div class="two"><button class="btn alt" id="dEdit">Editar</button><button class="del" id="dDel">Apagar</button></div></div></dialog>
+<dialog id="dLugar" aria-labelledby="gT"><form id="fLugar"><div class="top"><h2 id="gT">Onde você está?</h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
+<button type="button" class="btn" id="bGps">Usar minha localização</button>
+<label class="l">Ou busque a cidade<input class="fld" id="cidade" placeholder="Ex.: São Paulo" autocomplete="off" enterkeyhint="search"></label><button class="btn alt">Buscar</button>
+<p class="hint" id="lMsg" role="status"></p><div id="achados"></div><p class="hint">Só o local aproximado vai para o serviço de previsão. Suas roupas não saem do aparelho.</p></form></dialog>
+<dialog id="dLook" aria-labelledby="lT"><form id="lForm"><div class="top"><h2 id="lT">Salvar look</h2><button type="button" class="x" data-close aria-label="Fechar">×</button></div><label class="l">Nome do look<input class="fld" id="lNome" maxlength="50" placeholder="Ex.: Almoço de domingo" autocomplete="off"></label><button class="btn">Salvar</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="local.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
